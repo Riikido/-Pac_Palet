@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pac Palet - Max Space</title>
+    <!-- Иконка для iPhone -->
+    <link rel="apple-touch-icon" href="https://via.placeholder.com/180x180/FFCC00/D40511?text=DHL">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        :root {
+            --primary: #6200EE;
+            --bg: #ffffff;
+            --surface: #f5f5f5;
+            --on-bg: #000000;
+            --card-bg: #ffffff;
+            --error-bg: #ffebee;
+            --error-text: #b71c1c;
+            --success-bg: #e8f5e9;
+            --success-text: #2e7d32;
+        }
+
+        [data-theme="DARK"] {
+            --primary: #BB86FC;
+            --bg: #121212;
+            --surface: #1e1e1e;
+            --on-bg: #ffffff;
+            --card-bg: #2c2c2c;
+        }
+
+        [data-theme="DHL"] {
+            --primary: #D40511;
+            --bg: #FFCC00;
+            --surface: #ffe066;
+            --on-bg: #D40511;
+            --card-bg: #ffe066;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--on-bg);
+            margin: 0;
+            padding: 20px;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        #main-screen, #settings-screen {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon-box {
+            width: 32px;
+            height: 32px;
+            border: 2px solid var(--primary);
+            position: relative;
+        }
+
+        .icon-box::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            left: 2px;
+            right: 2px;
+            height: 2px;
+            background: var(--primary);
+        }
+
+        h1 { font-size: 20px; margin: 0; }
+
+        .settings-btn {
+            font-size: 24px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: var(--on-bg);
+            padding: 5px;
+        }
+
+        .input-group {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        label { display: block; margin-bottom: 5px; font-size: 14px; opacity: 0.8; }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--primary);
+            background: var(--bg);
+            color: var(--on-bg);
+            font-size: 16px;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        button.calc-btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        [data-theme="DHL"] button.calc-btn { color: #FFCC00; background: #D40511; }
+
+        .advice-card {
+            width: 100%;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            box-sizing: border-box;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .error { background: var(--error-bg); color: var(--error-text); }
+        .success { background: var(--success-bg); color: var(--success-text); }
+
+        .result-card {
+            width: 100%;
+            margin-top: 20px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            box-sizing: border-box;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .result-row:last-child { margin-bottom: 0; }
+        .divider { height: 1px; background: rgba(0,0,0,0.1); margin: 10px 0; }
+
+        /* Settings Screen Overlay Fix */
+        #settings-screen {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            height: 100vh;
+            background: var(--bg);
+            padding: 20px;
+            display: none;
+            flex-direction: column;
+            z-index: 100;
+            box-sizing: border-box;
+        }
+
+        @media (max-width: 400px) {
+            #settings-screen {
+                left: 0;
+                transform: none;
+                width: 100%;
+            }
+        }
+
+        .settings-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chip-group { display: flex; gap: 10px; margin: 10px 0 25px; }
+        .chip {
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: var(--surface);
+            cursor: pointer;
+            border: 1px solid transparent;
+            font-size: 14px;
+        }
+        .chip.active { background: var(--primary); color: white; }
+
+        .theme-option {
+            padding: 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .theme-option input { width: auto; padding: 0; }
+
+        .about-section { margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(0,0,0,0.1); padding-bottom: 20px; }
+        .about-item { margin-bottom: 10px; }
+        .about-label { font-size: 12px; opacity: 0.6; }
+        .about-val { font-size: 16px; font-weight: 500; }
+    </style>
+</head>
+<body data-theme="LIGHT">
+
+    <div id="main-screen">
+        <div class="header">
+            <div class="title-row">
+                <div class="icon-box"></div>
+                <h1 id="txt-title">Максимум місця</h1>
+            </div>
+            <button class="settings-btn" onclick="toggleSettings(true)">⚙️</button>
+        </div>
+
+        <div class="input-group">
+            <label id="txt-total-label">Скільки всього палет?</label>
+            <input type="number" id="input-total" placeholder="0">
+        </div>
+
+        <div class="input-group">
+            <label id="txt-places-label">Скільки місць у машині?</label>
+            <input type="number" id="input-places" placeholder="0">
+        </div>
+
+        <button class="calc-btn" id="txt-calc-btn" onclick="calculate()">Розрахувати завантаження</button>
+
+        <div id="advice-box" class="advice-card" style="display: none;"></div>
+
+        <div id="result-box" class="result-card" style="display: none;">
+            <div class="result-row">
+                <span id="txt-stacks-label">Стопки (по 2):</span>
+                <b id="val-stacks" style="color: var(--primary)">0</b>
+            </div>
+            <div class="divider"></div>
+            <div class="result-row">
+                <span id="txt-singles-label">Поодинокі:</span>
+                <b id="val-singles" style="color: var(--primary)">0</b>
+            </div>
+        </div>
+    </div>
+
+    <div id="settings-screen">
+        <div class="settings-header">
+            <button class="settings-btn" onclick="toggleSettings(false)">←</button>
+            <h2 id="txt-settings-title">Налаштування</h2>
+        </div>
+
+        <p id="txt-lang-label" style="font-weight: bold; margin: 0;">Мова програми</p>
+        <div class="chip-group">
+            <div class="chip" id="btn-ua" onclick="setLang('UA')">Українська</div>
+            <div class="chip" id="btn-cz" onclick="setLang('CZ')">Čeština</div>
+        </div>
+
+        <p id="txt-theme-label" style="font-weight: bold; margin: 0;">Тема оформлення</p>
+        <div class="theme-option" onclick="setTheme('DARK')"><input type="radio" name="th" id="r-dark"> <span id="txt-th-dark">Чорна</span></div>
+        <div class="theme-option" onclick="setTheme('LIGHT')"><input type="radio" name="th" id="r-light"> <span id="txt-th-light">Біла</span></div>
+        <div class="theme-option" onclick="setTheme('DHL')"><input type="radio" name="th" id="r-dhl"> <span id="txt-th-dhl">DHL стиль</span></div>
+
+        <div class="about-section">
+            <h3 id="txt-about-title" style="color: var(--primary); margin-top: 0;">Про розробника</h3>
+            <div class="about-item">
+                <div class="about-label" id="txt-dev-label">Розробник:</div>
+                <div class="about-val">Юско Юрій</div>
+            </div>
+            <div class="about-item">
+                <div class="about-label" id="txt-asst-label">За підтримки:</div>
+                <div class="about-val">Компанія DHL</div>
+            </div>
+            <div class="about-item">
+                <div class="about-label" id="txt-inv-label">Інвестори:</div>
+                <div class="about-val">Паша Богомолов</div>
+            </div>
+            <div style="text-align: center; font-size: 10px; opacity: 0.5; margin-top: 10px;">v1.0.0 Web</div>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = localStorage.getItem('lang') || 'UA';
+        let currentTheme = localStorage.getItem('theme') || 'LIGHT';
+
+        const strings = {
+            UA: {
+                title: "Максимум місця", total: "Скільки всього палет?", places: "Скільки місць у машині?",
+                btn: "Розрахувати завантаження", empty: "Введіть дані.", tooMany: "⚠️ УВАГА: Не влізе!",
+                allFit: "Все поміститься! Оптимальна розстановка.", more: (n) => `Місць більше ніж палет. Залишиться ${n} порожніх місць.`,
+                stacks: "Стопки (по 2):", singles: "Поодинокі:", settings: "Налаштування",
+                lang: "Мова програми", theme: "Тема оформлення", thDark: "Чорна", thLight: "Біла", thDHL: "DHL стиль",
+                about: "Про розробника", dev: "Розробник:", asst: "За підтримки:", inv: "Інвестори:"
+            },
+            CZ: {
+                title: "Maximum místa", total: "Kolik palet celkem?", places: "Kolik míst v autě?",
+                btn: "Vypočítat nakládku", empty: "Zadejte údaje.", tooMany: "⚠️ POZOR: Nevejde se!",
+                allFit: "Vše se vejde! Optimální rozmístění.", more: (n) => `Míst je více než palet. Zůstane ${n} prázdných míst.`,
+                stacks: "Stohy (po 2):", singles: "Jednotlivé:", settings: "Nastavení",
+                lang: "Jazyk aplikace", theme: "Téma vzhledu", thDark: "Černá", thLight: "Bílá", thDHL: "DHL стиль",
+                about: "O vývojáři", dev: "Vývojář:", asst: "S podporou:", inv: "Investoři:"
+            }
+        };
+
+        function updateUI() {
+            const s = strings[currentLang];
+            document.getElementById('txt-title').innerText = s.title;
+            document.getElementById('txt-total-label').innerText = s.total;
+            document.getElementById('txt-places-label').innerText = s.places;
+            document.getElementById('txt-calc-btn').innerText = s.btn;
+            document.getElementById('txt-stacks-label').innerText = s.stacks;
+            document.getElementById('txt-singles-label').innerText = s.singles;
+            document.getElementById('txt-settings-title').innerText = s.settings;
+            document.getElementById('txt-lang-label').innerText = s.lang;
+            document.getElementById('txt-theme-label').innerText = s.theme;
+            document.getElementById('txt-th-dark').innerText = s.thDark;
+            document.getElementById('txt-th-light').innerText = s.thLight;
+            document.getElementById('txt-th-dhl').innerText = s.thDHL;
+            document.getElementById('txt-about-title').innerText = s.about;
+            document.getElementById('txt-dev-label').innerText = s.dev;
+            document.getElementById('txt-asst-label').innerText = s.asst;
+            document.getElementById('txt-inv-label').innerText = s.inv;
+
+            document.getElementById('btn-ua').className = currentLang === 'UA' ? 'chip active' : 'chip';
+            document.getElementById('btn-cz').className = currentLang === 'CZ' ? 'chip active' : 'chip';
+
+            document.body.setAttribute('data-theme', currentTheme);
+            document.getElementById('r-dark').checked = currentTheme === 'DARK';
+            document.getElementById('r-light').checked = currentTheme === 'LIGHT';
+            document.getElementById('r-dhl').checked = currentTheme === 'DHL';
+        }
+
+        function setLang(l) { currentLang = l; localStorage.setItem('lang', l); updateUI(); }
+        function setTheme(t) { currentTheme = t; localStorage.setItem('theme', t); updateUI(); }
+        function toggleSettings(show) { document.getElementById('settings-screen').style.display = show ? 'flex' : 'none'; }
+
+        function calculate() {
+            const total = parseInt(document.getElementById('input-total').value) || 0;
+            const places = parseInt(document.getElementById('input-places').value) || 0;
+            const s = strings[currentLang];
+            const advice = document.getElementById('advice-box');
+            const result = document.getElementById('result-box');
+
+            if (total === 0 || places === 0) {
+                advice.innerText = s.empty; advice.className = "advice-card error";
+                advice.style.display = "block"; result.style.display = "none";
+                return;
+            }
+
+            if (total > places * 2) {
+                advice.innerText = s.tooMany; advice.className = "advice-card error";
+                advice.style.display = "block"; result.style.display = "none";
+            } else {
+                advice.className = "advice-card success";
+                advice.innerText = total < places ? s.more(places - total) : s.allFit;
+                advice.style.display = "block";
+
+                const stacks = Math.max(0, total - places);
+                const singles = places - stacks;
+
+                document.getElementById('val-stacks').innerText = stacks;
+                document.getElementById('val-singles').innerText = singles;
+                result.style.display = "block";
+            }
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
